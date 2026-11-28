@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>СМЕНА // SHIFT — 3D WebGL2</title>
+  <meta name="description" content="СМЕНА — 3D WebGL2 игра о бесконечных овертаймах, аренде каждые 3 дня, прозрении и лавкрафтианской сущности вашей работы." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=IBM+Plex+Mono:wght@400;600;700&family=Oswald:wght@500;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'" />
+  <link rel="stylesheet" href="./styles/main.css" />
+</head>
+<body>
+  <main id="game-root">
+    <!-- WebGL2 3D Canvas -->
+    <canvas id="gl-canvas"></canvas>
+    <!-- Diegetic Projected 2D Minigame & Crosshair Overlay Canvas -->
+    <canvas id="overlay-canvas"></canvas>
+
+    <!-- Floating World-Space Juice Numbers Container -->
+    <div id="float-layer" aria-hidden="true"></div>
+
+    <!-- TOP DIEGETIC HUD -->
+    <header id="hud-top" class="hidden">
+      <div class="hud-block hud-left">
+        <div class="hud-row">
+          <span class="hud-day" id="hud-day">ДЕНЬ 1</span>
+          <span class="hud-clock" id="hud-clock">09:00</span>
+          <span class="hud-mode" id="hud-mode">СМЕНА</span>
+        </div>
+        <div class="shift-progress-track">
+          <div class="shift-progress-fill" id="hud-shift-bar"></div>
+        </div>
+      </div>
+
+      <div class="hud-block hud-center" id="hud-center-box">
+        <div id="hud-whisper" class="hud-whisper"></div>
+        <div id="boss-hp-wrap" class="boss-hp-wrap hidden">
+          <div class="boss-title" id="boss-name-label">ХРОНОФАГ // ВЕРХОВНЫЙ УПРАВЛЯЮЩИЙ СМЕНЫ</div>
+          <div class="boss-bar-bg">
+            <div class="boss-bar-fill" id="boss-hp-fill"></div>
+          </div>
+          <div class="boss-phase-sub" id="boss-phase-sub">ФАЗА I — ПРОВЕРКА КВОТЫ</div>
+        </div>
+      </div>
+
+      <div class="hud-block hud-right">
+        <div class="hud-money-row">
+          <span class="money-val" id="hud-money">35 ¤</span>
+          <span class="combo-badge hidden" id="hud-combo">x2</span>
+          <button id="btn-mute" class="icon-btn" title="Звук (M)" aria-label="Звук">ЗВУК: ВКЛ</button>
+        </div>
+        <div class="hud-bills">
+          <span>ЖИЗНЬ: <strong>-100 ¤</strong>/дн</span>
+          <span class="sep">|</span>
+          <span id="hud-rent-info">АРЕНДА <strong>-300 ¤</strong> через 3 дн.</span>
+        </div>
+        <div class="insight-row">
+          <span class="insight-label" id="hud-insight-label">ОЗАРЕНИЕ 0%</span>
+          <div class="insight-track">
+            <div class="insight-fill" id="hud-insight-fill"></div>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- BOTTOM HUD: 3D RELICS & COMBAT STATUS -->
+    <footer id="hud-bottom" class="hidden">
+      <div id="combat-stats" class="combat-stats hidden">
+        <div class="hp-wrap">
+          <span class="hp-label">РАССУДОК / HP</span>
+          <div class="hp-track"><div class="hp-fill" id="player-hp-fill"></div></div>
+          <span class="hp-num" id="player-hp-num">100</span>
+        </div>
+        <div class="combat-hints">
+          <span>WASD — ход</span>
+          <span>МЫШЬ / Q,E — обзор</span>
+          <span>ЗАЖМИ ЛКМ — Крит ×3</span>
+          <span>ПРОБЕЛ — Рывок</span>
+        </div>
+      </div>
+
+      <div id="relic-bar" class="relic-bar"></div>
+    </footer>
+
+    <!-- OVERLAY SCREENS (TITLE / DEPT / OVERTIME / NIGHT / ENDING) -->
+    <section id="modal-layer" class="modal-layer">
+      <!-- 1. TITLE SCREEN -->
+      <div id="screen-title" class="screen-card title-card">
+        <div class="stamp-tag">КОМБИНАТ «ГЕЛИОС-НЕОН» // ПРОТОКОЛ №0</div>
+        <h1 class="game-title">СМЕНА</h1>
+        <p class="game-lead">
+          100 ¤ в день на жизнь. 300 ¤ за аренду каждые 3 дня.<br />
+          Обычной смены никогда не хватает. Оставайся на овертайм до полуночи —<br />
+          и постарайся не смотреть слишком долго за бронестекло.
+        </p>
+        <div class="title-actions">
+          <button id="btn-start" class="btn-primary">ВЫЙТИ НА СМЕНУ</button>
+        </div>
+        <div class="title-meta">
+          <span>WEBGL2 PBR · 100% ПРОЦЕДУРНАЯ ГРАФИКА И МУЗЫКА</span>
+          <span>ELEVATOR MUZAK ↔ DARK DUNGEON SYNTH</span>
+        </div>
+      </div>
+
+      <!-- 2. DEPARTMENT SELECT -->
+      <div id="screen-dept" class="screen-card wide-card hidden">
+        <div class="stamp-tag">РАСПРЕДЕЛЕНИЕ КАДРОВ</div>
+        <h2 class="screen-heading">ВЫБЕРИТЕ ОТДЕЛ</h2>
+        <p class="screen-sub">Оплата одинакова. Странности после 18:00 — у каждого отдела свои.</p>
+        <div class="dept-grid">
+          <button class="dept-option" data-dept="office" id="btn-dept-office">
+            <span class="dept-code">ОТДЕЛ А // ОФИС</span>
+            <strong class="dept-name">АРХИВ-9</strong>
+            <span class="dept-desc">Штемпелевание бланков, сверка досье, подписи и перфокарты. После полуночи строки начинают дышать и обращаться по имени.</span>
+          </button>
+          <button class="dept-option" data-dept="factory" id="btn-dept-factory">
+            <span class="dept-code">ОТДЕЛ Б // ЗАВОД</span>
+            <strong class="dept-name">ЦЕХ-4</strong>
+            <span class="dept-desc">Калибровка ядер, пайка контуров и гидравлический пресс. После полуночи внутри металлических корпусов бьётся живой пульс.</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- 3. OVERTIME / MIDNIGHT CHOICE -->
+      <div id="screen-choice" class="screen-card hidden">
+        <div class="stamp-tag" id="choice-tag">18:00 — ГУДОК КОНЦА СМЕНЫ</div>
+        <h2 class="screen-heading" id="choice-title">СМЕНА ЗАВЕРШЕНА</h2>
+        <div class="ledger-box" id="choice-ledger"></div>
+        <p class="eldritch-note hidden" id="choice-whisper"></p>
+        <div class="choice-actions" id="choice-buttons"></div>
+      </div>
+
+      <!-- 4. NIGHT SUMMARY & 3D DESK RELICS SHOP -->
+      <div id="screen-night" class="screen-card wide-card hidden">
+        <div class="stamp-tag" id="night-tag">НОЧНОЙ РАСЧЁТ // ДЕНЬ 1</div>
+        <h2 class="screen-heading" id="night-title">ИТОГИ СУТОК</h2>
+        <div class="ledger-box" id="night-ledger"></div>
+        <div class="shop-section" id="shop-section">
+          <div class="shop-header">
+            <h3>ШКАФЧИК СМЕНЩИКА — 3D-РЕЛИКТЫ НА СТОЛ</h3>
+            <span id="shop-slots-info">СЛОТЫ: 0 / 4</span>
+          </div>
+          <div class="relic-shop-grid" id="relic-shop-grid"></div>
+        </div>
+        <div class="night-footer">
+          <button id="btn-next-day" class="btn-primary">ЛЕЧЬ СПАТЬ → ДЕНЬ 2</button>
+        </div>
+      </div>
+
+      <!-- 5. VICTORY CHOICE / ENDINGS / GAME OVER -->
+      <div id="screen-ending" class="screen-card wide-card hidden">
+        <div class="stamp-tag" id="ending-tag">ФИНАЛ</div>
+        <h2 class="screen-heading" id="ending-title">ХРОНОФАГ ПОВЕРЖЕН</h2>
+        <p class="ending-body" id="ending-body"></p>
+        <div class="ending-stats" id="ending-stats"></div>
+        <div class="choice-actions" id="ending-actions"></div>
+      </div>
+    </section>
+
+    <!-- POINTER LOCK / PAUSE TOAST IN TRUE SHIFT -->
+    <div id="fps-toast" class="fps-toast hidden">КЛИКНИ ПО ЭКРАНУ ДЛЯ ОБЗОРА МЫШЬЮ (ИЛИ КРУТИ КАМЕРУ Q / E)</div>
+  </main>
+
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>

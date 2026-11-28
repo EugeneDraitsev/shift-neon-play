@@ -1,0 +1,81 @@
+// Physical 3D Desk Relics & Modules (Diegetic progression alternative to deckbuilding)
+// Every relic appears as an interactive 3D object on your desk AND powers your True Shift / Boss Fight!
+
+export const RELICS = [
+  {
+    id: 'thermos',
+    name: 'Термос «Бодрость-7»',
+    short: 'КОФЕ',
+    cost: 65,
+    minInsight: 0,
+    cooldown: 16,
+    color: '#e6a23c',
+    meshKind: 'thermos',
+    desc: 'Пассивно: +20% к оплате за скорость. Активно [клавиша]: замедляет ход часов смены на 7 сек (+скорость в Настоящей Смене).',
+    bossDesc: 'Ускорение рывка и +25 HP',
+  },
+  {
+    id: 'metronome',
+    name: 'Латунный Метроном',
+    short: 'РИТМ',
+    cost: 80,
+    minInsight: 0,
+    cooldown: 18,
+    color: '#d4af37',
+    meshKind: 'metronome',
+    desc: 'Пассивно: золотые зоны в мини-играх шире на 35%, комбо растёт быстрее. Активно: следующие 6 сек любые попадания — ИДЕАЛЬНЫЕ.',
+    bossDesc: '6 сек авто-критов ×2.2 по Боссу',
+  },
+  {
+    id: 'geiger',
+    name: 'Резонатор Эфира',
+    short: 'ЭФИР',
+    cost: 95,
+    minInsight: 15,
+    cooldown: 15,
+    color: '#2ce6b5',
+    meshKind: 'geiger',
+    desc: 'Пассивно: +35% Озарения и оплаты за Аномалии. Активно: мгновенно усмиряет все глаза/вторжения на столе (в бою: импульс урона вокруг).',
+    bossDesc: 'Аура-взрыв уничтожает снаряды и ранит Босса',
+  },
+  {
+    id: 'eye_jar',
+    name: 'Колба со Спящим Оком',
+    short: 'ХРОНО',
+    cost: 120,
+    minInsight: 30,
+    cooldown: 20,
+    color: '#52ffd0',
+    meshKind: 'eye_jar',
+    desc: 'Пассивно: глаз следит за тобой и замедляет вращение колец. Активно: ХРОНОСТАЗ — замедляет время и снаряды босса на 5.5 сек!',
+    bossDesc: 'ХРОНОСТАЗ 5.5 сек — замедляет Босса и снаряды!',
+  },
+  {
+    id: 'blood_seal',
+    name: 'Печать Тринадцатого Часа',
+    short: 'ПЕЧАТЬ',
+    cost: 140,
+    minInsight: 45,
+    cooldown: 16,
+    color: '#e0483e',
+    meshKind: 'blood_seal',
+    desc: 'Пассивно: +45% оплата в Овертайме и +30% урон Резонатора. Активно: авто-завершает текущий бланк/деталь на ИДЕАЛЬНО!',
+    bossDesc: 'Мощный золотой залп в ядро Хронофага',
+  },
+  {
+    id: 'brass_idol',
+    name: 'Медный Идол Смены',
+    short: 'ЩИТ',
+    cost: 110,
+    minInsight: 20,
+    cooldown: 18,
+    color: '#f2c14e',
+    meshKind: 'idol',
+    desc: 'Пассивно: +10 ¤ за каждую серию из 3 Perfect подряд. Активно: золотой оберег блокирует ошибки и даёт Щит на 6 сек в бою!',
+    bossDesc: 'Неуязвимый Золотой Щит на 5.5 сек',
+  },
+];
+
+export function getRelicById(id) {
+  return RELICS.find(r => r.id === id) || null;
+}
